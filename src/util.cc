@@ -813,7 +813,9 @@ int ParseCPUFromCGroup() {
 
 int GetProcessorCount() {
 #ifdef _WIN32
-  return GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+  SYSTEM_INFO info;
+  GetNativeSystemInfo(&info);
+  return info.dwNumberOfProcessors;
 #else
   int cgroupCount = -1;
   int schedCount = -1;
