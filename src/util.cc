@@ -813,7 +813,6 @@ int ParseCPUFromCGroup() {
 
 int GetProcessorCount() {
 #ifdef _WIN32
-  DWORD cpuCount = 0;
 #ifndef _WIN64
   // Need to use GetLogicalProcessorInformationEx to get real core count on
   // machines with >64 cores. See https://stackoverflow.com/a/31209344/21475
@@ -838,25 +837,12 @@ int GetProcessorCount() {
         i += info->Size;
       }
       if (cores != 0) {
-        cpuCount = cores;
+        return cores;
       }
     }
   }
 #endif
-  if (cpuCount == 0) {
-    cpuCount = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
-  }
-  JOBOBJECT_CPU_RATE_CONTROL_INFORMATION info;
-  // reference:
-  // https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_cpu_rate_control_information
-  if (QueryInformationJobObject(NULL, JobObjectCpuRateControlInformation, &info,
-                                sizeof(info), NULL)) {
-    if (info.ControlFlags & (JOB_OBJECT_CPU_RATE_CONTROL_ENABLE |
-                             JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP)) {
-      return cpuCount * info.CpuRate / 10000;
-    }
-  }
-  return cpuCount;
+  return GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
 #else
   int cgroupCount = -1;
   int schedCount = -1;
