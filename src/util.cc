@@ -813,6 +813,7 @@ int ParseCPUFromCGroup() {
 
 int GetProcessorCount() {
 #ifdef _WIN32
+#if _WIN32_WINNT >= _WIN32_WINNT_WIN7
   // Need to use GetLogicalProcessorInformationEx to get real core count on
   // machines with >64 cores. See https://stackoverflow.com/a/31209344/21475
   DWORD len = 0;
@@ -837,7 +838,7 @@ int GetProcessorCount() {
         return cores;
     }
   }
-  // fallback just in case
+#endif
   return GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
 #else
   int cgroupCount = -1;
